@@ -1,0 +1,32 @@
+{
+  "name": "studytypescript",
+  "version": "1.0.0",
+  "description": "belajar typescript dasar",
+  "homepage": "https://github.com/intniaaa20/studytypescript#readme",
+  "bugs": {
+    "url": "https://github.com/intniaaa20/studytypescript/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/intniaaa20/studytypescript.git"
+  },
+  "license": "ISC",
+  "author": "debora intania subekti",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "jest"
+  },
+  "jest": {
+    "transform": {
+      "^.+\\.ts$": "babel-jest"
+    }
+  },
+  "devDependencies": {
+    "@babel/preset-env": "^7.29.2",
+    "@types/jest": "^30.0.0",
+    "babel-jest": "^30.3.0",
+    "jest": "^30.3.0",
+    "typescript": "^6.0.2"
+  }
+}
