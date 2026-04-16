@@ -5,6 +5,10 @@ Jika di PHP ada **PHPUnit**, maka di ekosistem TypeScript padanan untuk **unit t
 - **Vitest** (sangat cocok jika project pakai Vite)
 - **Jest** (umum dipakai lintas project)
 
+Jawaban untuk kasusmu sekarang:
+- **Iya, kamu sudah menerapkan testing dengan Vitest** karena test `math.test.ts` berhasil dijalankan.
+- Secara analogi, benar: **Vitest di TypeScript** bisa dianggap mirip peran **PHPUnit di PHP** untuk unit test.
+
 Catatan penting:
 - **ESLint bukan framework testing**.
 - ESLint adalah **linting tool** untuk cek kualitas dan konsistensi kode.
@@ -89,8 +93,8 @@ Contoh format commit:
 
 ### 5.1 Buat Project Vite React TypeScript
 ```bash
-npm create vite@latest belajar-ts-testing -- --template react-ts
-cd belajar-ts-testing
+npm create vite@latest studytypescript -- --template react-ts
+cd studytypescript
 npm install
 ```
 
@@ -108,7 +112,7 @@ npm install -D vitest jsdom @testing-library/react @testing-library/jest-dom @te
 Buka file `vite.config.ts`, lalu tambahkan konfigurasi test:
 
 ```ts
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 
 export default defineConfig({
@@ -321,3 +325,149 @@ Kalau kamu sudah paham, kamu bisa jawab ini:
   - Vitest + Testing Library
   - ESLint + typescript-eslint
   - typecheck dengan `tsc --noEmit`
+
+---
+
+## 10) Studi Kasus Error yang Tadi Terjadi (Real Project)
+### 10.1 Error 1: `npm ERR! EJSONPARSE` saat `npm run test`
+Gejala:
+- npm gagal baca `package.json`.
+- Pesan: ada karakter setelah JSON selesai (`Unexpected non-whitespace character ...`).
+
+Akar masalah:
+- Di `package.json` ada **dua root object JSON** (objek kedua dimulai lagi dengan `{` setelah file sudah ditutup `}`).
+
+Solusi:
+1. Jadikan `package.json` hanya **satu** object JSON.
+2. Gabungkan semua script (`test`, `test:watch`, dll.) ke `scripts` utama.
+3. Pastikan tidak ada koma berlebih dan tidak ada komentar.
+
+Validasi cepat:
+```bash
+node -e "JSON.parse(require('fs').readFileSync('package.json','utf8')); console.log('package.json valid')"
+```
+
+### 10.2 Error 2: `test does not exist in type UserConfigExport` di `vite.config.ts`
+Gejala:
+- TypeScript error pada properti `test`.
+
+Akar masalah:
+- `defineConfig` di-import dari `vite`, bukan dari `vitest/config`.
+
+Solusi:
+```ts
+import { defineConfig } from 'vitest/config'
+```
+
+Setelah diperbaiki:
+- `npm run test` berhasil.
+- Unit test `sum(2,3) === 5` lulus.
+
+---
+
+## 11) Perbedaan Format `.ts` vs `.tsx`
+Keduanya sama-sama TypeScript, tapi dipakai untuk konteks berbeda.
+
+### 11.1 `.ts`
+- Untuk kode TypeScript biasa (fungsi, class, util, service, dsb).
+- **Tidak** berisi JSX.
+
+Contoh:
+```ts
+export function sum(a: number, b: number): number {
+  return a + b
+}
+```
+
+### 11.2 `.tsx`
+- Untuk file TypeScript yang berisi **JSX/TSX syntax** (umumnya komponen React).
+- Dipakai saat ada elemen seperti `<div>...</div>` di dalam kode.
+
+Contoh:
+```tsx
+type Props = { name: string }
+
+export function Greeting({ name }: Props) {
+  return <h1>Halo, {name}</h1>
+}
+```
+
+### 11.3 Rule praktis memilih ekstensi
+1. Kalau ada JSX, pakai `.tsx`.
+2. Kalau murni logika TypeScript tanpa JSX, pakai `.ts`.
+
+Catatan:
+- File test juga bisa `.ts` atau `.tsx` tergantung isi file test.
+- Jika test me-render komponen React (`render(<Component />)`), biasanya gunakan `.tsx`.
+
+---
+
+## 12) Cara Baca Output `test`, `lint`, dan Strategi File Test
+### 12.1 Cara baca output `npm run test`
+Contoh outputmu:
+- `Test Files 1 passed (1)` artinya ada 1 file test, semuanya lulus.
+- `Tests 1 passed (1)` artinya ada 1 test case (`it(...)`), dan lulus.
+- `Duration ...` artinya total waktu menjalankan test.
+
+Kesimpulan:
+- Setup Vitest kamu sudah benar.
+- Unit test pertamamu sudah valid dan berhasil.
+
+### 12.2 Cara baca output `npm run lint`
+Saat output hanya menampilkan:
+```bash
+> eslint .
+```
+dan tidak ada error/warning tambahan, itu biasanya berarti:
+- ESLint selesai scan file.
+- Tidak menemukan pelanggaran rule.
+
+Kalau ada masalah, ESLint akan menampilkan file, baris, dan rule yang dilanggar.
+
+### 12.3 Apakah harus semua file punya unit test?
+Tidak wajib semua file.
+
+Prioritas test biasanya:
+1. Fungsi dengan logika penting (perhitungan, validasi, transformasi data).
+2. Fungsi/komponen yang rawan bug.
+3. Bagian yang paling sering dipakai user.
+
+Yang biasanya tidak perlu unit test detail:
+- Kode sangat sederhana yang hanya pass-through.
+- Boilerplate murni tanpa logika.
+
+### 12.4 Haruskah buat file baru `.test.ts`?
+Umumnya iya, best practice seperti ini:
+1. Untuk file logika `math.ts`, buat `math.test.ts`.
+2. Untuk komponen React `Button.tsx`, buat `Button.test.tsx`.
+
+Pola umum penempatan:
+1. Satu folder dengan file sumber (`math.ts` + `math.test.ts`).
+2. Atau folder khusus test (misalnya `__tests__`).
+
+### 12.5 Cara coba ESLint yang praktis
+Jalankan:
+```bash
+npm run lint
+```
+
+Auto-fix masalah yang bisa diperbaiki otomatis:
+```bash
+npm run lint:fix
+```
+
+Cek type TypeScript tanpa build output:
+```bash
+npm run typecheck
+```
+
+### 12.6 Catatan penting untuk project ini
+Di project `studytypescript`, scripts yang dipakai sekarang:
+- `test`, `test:watch`, `test:ui`, `coverage`
+- `lint`, `lint:fix`
+- `typecheck`
+
+Saran alur harian singkat:
+1. `npm run test`
+2. `npm run lint`
+3. `npm run typecheck`
